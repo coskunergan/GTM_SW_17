@@ -1,0 +1,6 @@
+{
+    "files.associations": {
+        "USER_PROGRAM.C": "cpp",
+        "*.cex": "c"
+    }
+}

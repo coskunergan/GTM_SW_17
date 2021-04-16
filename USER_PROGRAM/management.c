@@ -118,7 +118,6 @@ void System_Shutdown(void) // 6 zone ok
     Stop_Timer(DISPLAY_CLEAR_TIMER);
     Stop_Timer(KEY_LONG_PRESS_TIMER);
     BACKLIGHT_LEDS_OFF();
-    i2cTouchKey_Write(TOUCH_BACKLIGHT_OFF);
 }
 /****************************************************************************/
 void System_Start(void) // 6 zone ok
@@ -147,7 +146,6 @@ void System_Start(void) // 6 zone ok
     }
     Start_Timer(BRIDGE_ACTIVATE_TIMER, _SEC(10));
     BACKLIGHT_LEDS_ON();
-    i2cTouchKey_Write(TOUCH_BACKLIGHT_ON);
 }
 /****************************************************************************/
 void Decrease_High_Step_Zone(void)
@@ -819,7 +817,7 @@ void Send_Command_Uart(void)
                     default:
                         break;
                 }
-            }            
+            }
             else
             {
                 uart_buffer[4] |= Zone_Set_Step[zone];
@@ -987,7 +985,7 @@ DEFINE_ISR(TIMER_ISR, 0x18)   // 1mSec 6 zone ok
     _stmaf = 0;
     _stmpf = 0;
 
-    Uart_Ms_Tick();
+    //Uart_Ms_Tick();
 
     Timers_Ms_Tick();
 
@@ -997,7 +995,7 @@ DEFINE_ISR(TIMER_ISR, 0x18)   // 1mSec 6 zone ok
 #ifdef CN4_LED_PWM
     Led_Pwm_Ms_Tick();
 #endif
-    Display_Time_Tick();
+    //Display_Time_Tick();
 }
 /****************************************************************************/
 void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
@@ -1466,11 +1464,12 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
 void Key_Procces(void)
 {
     uint32_t temp_key_a;
-    uint16_t temp16, temp16_a, temp16_d;
+    uint16_t temp16, temp16_a;
     uint8_t i, j = 0;
 
     if(SCAN_CYCLEF) // 10ms
     {
+        Display_Refresh();
         GET_KEY_BITMAP();
         disableinterrupt();
         temp_key_a = (uint32_t)((uint32_t)DATA_BUF[0] & 0xFF);
@@ -1480,7 +1479,7 @@ void Key_Procces(void)
         Key_Value = 0;
         j = 0;
         //---------- exKey Read ---------
-        if(i2cTouchKey_Read(&temp16_a, &temp16_d))
+        if(i2cTouchKey_Read(0xC8, &temp16_a))
         {
             temp16 = 1;
             for(i = 0; i < 9 ; i++)
@@ -1490,17 +1489,16 @@ void Key_Procces(void)
                     Key_Value = TouchKey_Table[i + KEY_BRIDGEA];
                     j++;
                 }
-                if(temp16_d & temp16)
-                {
-                    Key_Value = TouchKey_Table[i + KEY_BRIDGED];
-                    j++;
-                }
                 temp16 <<= 1;
             }
         }
         else
         {
-            temp16_a = temp16_d = 0;
+            temp16_a = 0;
+        }
+        if(j)
+        {
+            Buzzer_Beep(KEY_BEEP_MS);
         }
         //--------------------------------
         for(i = 0; i < 32; i++)
@@ -1578,16 +1576,16 @@ void Key_Procces(void)
             Key_Value = KEY_FAIL;
         }
         //---- Bridge case -----
-        if((temp_key_a & ((1UL << (KEY_SB0 - 1)) | (1UL << (KEY_SB1 - 1)) | (1UL << (KEY_SB3 - 1)) | (1UL << (KEY_SB5 - 1)) | (1UL << (KEY_SB7 - 1)) | (1UL << (KEY_SB9 - 1))))
-                && (temp16_a & 0x00FE))
-        {
-            Key_Value = KEY_BRIDGEA;
-        }
-        if((temp_key_a & ((1UL << (KEY_SC0 - 1)) | (1UL << (KEY_SC1 - 1)) | (1UL << (KEY_SC3 - 1)) | (1UL << (KEY_SC5 - 1)) | (1UL << (KEY_SC7 - 1)) | (1UL << (KEY_SC9 - 1))))
-                && (temp16_d & 0x00FE))
-        {
-            Key_Value = KEY_BRIDGED;
-        }
+        // if((temp_key_a & ((1UL << (KEY_SB0 - 1)) | (1UL << (KEY_SB1 - 1)) | (1UL << (KEY_SB3 - 1)) | (1UL << (KEY_SB5 - 1)) | (1UL << (KEY_SB7 - 1)) | (1UL << (KEY_SB9 - 1))))
+        //         && (temp16_a & 0x00FE))
+        // {
+        //     Key_Value = KEY_BRIDGEA;
+        // }
+        // if((temp_key_a & ((1UL << (KEY_SC0 - 1)) | (1UL << (KEY_SC1 - 1)) | (1UL << (KEY_SC3 - 1)) | (1UL << (KEY_SC5 - 1)) | (1UL << (KEY_SC7 - 1)) | (1UL << (KEY_SC9 - 1))))
+        //         && (temp16_d & 0x00FE))
+        // {
+        //     Key_Value = KEY_BRIDGED;
+        // }
         enableinterrupt();
     }
     //-------------------

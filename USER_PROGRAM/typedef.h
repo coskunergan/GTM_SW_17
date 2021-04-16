@@ -56,6 +56,7 @@ typedef enum
     ZONE2,
     ZONE3,
     ZONE4,
+    ZONE5,    
     ZONE_NONE,
     NUMBER_OF_ZONE = ZONE_NONE
 } Zone_t;

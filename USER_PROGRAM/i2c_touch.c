@@ -8,22 +8,16 @@
 
 #include "i2c_touch.h"
 
-#define     SDA_L               _pb0
-#define     SCL_L               _pb1
-#define     SDA_L_INPUT()       _pbc0=1;_pbpu0=1
-#define     SDA_L_OUTPUT()      _pbc0=0
+#define     SDA               _pb0
+#define     SCL               _pb1
+#define     SDA_INPUT()       _pbc0=1;_pbpu0=1
+#define     SDA_OUTPUT()      _pbc0=0
 
-#define     SDA_R               _pf5
-#define     SCL_R               _pf3
-#define     SDA_R_INPUT()       _pfc5=1;_pfpu5=1
-#define     SDA_R_OUTPUT()      _pfc5=0
+#define     COMMON_SDA           SDA
+#define     COMMON_SCL           SCL
+#define     COMMON_SDA_INPUT()   SDA_INPUT();
+#define     COMMON_SDA_OUTPUT()  SDA_OUTPUT();
 
-#define     COMMON_SDA           SDA_R=SDA_L
-#define     COMMON_SCL           SCL_R=SCL_L
-#define     COMMON_SDA_INPUT()   SDA_R_INPUT();SDA_L_INPUT();
-#define     COMMON_SDA_OUTPUT()  SDA_R_OUTPUT();SDA_L_OUTPUT();
-
-#define     CON_ADDR    0x81
 
 /****************************************************************************/
 void DelayI2C(void)
@@ -35,10 +29,11 @@ void DelayI2C(void)
     }
 }
 /****************************************************************************/
-void i2cTouchKey_Write(unsigned char write_byte)
+void i2cTouchKey_Write(uint8_t addr, uint8_t *buffer)
 {
-    uint8_t    addr = CON_ADDR & 0xFE;
-    uint8_t    bitnum;
+    uint8_t bitnum, i, temp;
+
+    addr &= 0xFE; // write bit active
 
     COMMON_SDA_OUTPUT();
     COMMON_SCL = 0;
@@ -69,36 +64,43 @@ void i2cTouchKey_Write(unsigned char write_byte)
     COMMON_SCL = 1;
     DelayI2C();
     COMMON_SCL = 0;
-    for(bitnum = 0; bitnum < 8; bitnum++)
+    for(i = 0; i < 14; i++)
     {
-        if(write_byte & 0x80)
+        temp = *buffer++;
+        for(bitnum = 0; bitnum < 8; bitnum++)
         {
-            COMMON_SDA = 1;
-        }
-        else
-        {
-            COMMON_SDA = 0;
+            if(temp & 0x80)
+            {
+                COMMON_SDA = 1;
+            }
+            else
+            {
+                COMMON_SDA = 0;
+            }
+            DelayI2C();
+            COMMON_SCL = 1;
+            DelayI2C();
+            temp <<= 1;
+            COMMON_SCL = 0;
         }
         DelayI2C();
         COMMON_SCL = 1;
         DelayI2C();
-        write_byte <<= 1;
         COMMON_SCL = 0;
-    }
-    DelayI2C();
-    COMMON_SCL = 1;
-    DelayI2C();
-    COMMON_SCL = 0;
+        DelayI2C();
+    }  
     DelayI2C();
     COMMON_SDA_INPUT();
 }
 /****************************************************************************/
-bool i2cTouchKey_Read(uint16_t *left_val, uint16_t *right_val)
+bool i2cTouchKey_Read(uint8_t addr, uint16_t *val)
 {
-    uint8_t  addr = CON_ADDR;
-    uint8_t  bitnum, tempR, tempL;
+    uint8_t  bitnum, tempL;
 
-    tempR = tempL = 0;
+    addr |= 0x1; // read bit set
+
+    tempL = 0;
+
     COMMON_SDA_OUTPUT();
     COMMON_SCL = 0;
     DelayI2C();
@@ -131,7 +133,7 @@ bool i2cTouchKey_Read(uint16_t *left_val, uint16_t *right_val)
     COMMON_SDA_INPUT();
     COMMON_SCL = 1;
     DelayI2C();
-    if(SDA_R || SDA_L)
+    if(SDA)
     {
         return FALSE;
     }
@@ -141,21 +143,15 @@ bool i2cTouchKey_Read(uint16_t *left_val, uint16_t *right_val)
 
     for(bitnum = 0; bitnum < 8; bitnum++)
     {
-        tempR <<= 1;
         COMMON_SCL = 1;
         tempL <<= 1;
-        if(!SDA_R)
-        {
-            tempR |= 1;
-        }
-        if(!SDA_L)
+        if(!SDA)
         {
             tempL |= 1;
         }
         COMMON_SCL = 0;
     }
-    *left_val = (uint16_t)tempL;
-    *right_val = (uint16_t)tempR;
+    *val = (uint16_t)tempL;
 
     COMMON_SDA_OUTPUT();
     COMMON_SDA = 0;
@@ -169,22 +165,16 @@ bool i2cTouchKey_Read(uint16_t *left_val, uint16_t *right_val)
 
     for(bitnum = 0; bitnum < 8; bitnum++)
     {
-        tempR <<= 1;
         COMMON_SCL = 1;
         tempL <<= 1;
-        if(!SDA_R)
-        {
-            tempR |= 1;
-        }
-        if(!SDA_L)
+        if(!SDA)
         {
             tempL |= 1;
         }
         COMMON_SCL = 0;
     }
-    *left_val |= ((uint16_t)tempL << 8);
-    *right_val |= ((uint16_t)tempR << 8);
-    
+    *val |= ((uint16_t)tempL << 8);
+    DelayI2C();
     return TRUE;
 }
 /****************************************************************************/

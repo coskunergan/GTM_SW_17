@@ -75,6 +75,7 @@ typedef enum
 #define seg_db  3
 #define dbit(x)  (1<<x)
 
+void Display_Refresh(void);
 void Display_Time_Tick(void);
 void PowerOn_Display_Full(void);
 

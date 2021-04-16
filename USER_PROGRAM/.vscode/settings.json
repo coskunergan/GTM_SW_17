@@ -1,6 +1,8 @@
 {
     "files.associations": {
         "USER_PROGRAM.C": "cpp",
-        "*.cex": "c"
+        "*.cex": "c",
+        "i2c_touch.h": "c",
+        "display.h": "c"
     }
 }

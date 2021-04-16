@@ -14,7 +14,7 @@
 #define TOUCH_BACKLIGHT_ON  0xAA
 #define TOUCH_BACKLIGHT_OFF  0x55
 
-void i2cTouchKey_Write(uint8_t write_byte);
-bool i2cTouchKey_Read(uint16_t *left_val, uint16_t *rigth_val);
+void i2cTouchKey_Write(uint8_t addr, uint8_t *buffer);
+bool i2cTouchKey_Read(uint8_t addr, uint16_t *val);
 
 #endif

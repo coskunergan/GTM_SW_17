@@ -9,12 +9,16 @@
 ;=INCLUDE LIBRARY               -
 ;=EXTERNAL REFERENCE FILE       -
 ;=-------------------------------
-INCLUDE "..\TKS_GLOBE_VARIES.INC"
-INCLUDE "MAIN_PROGRAM_20160302.MCU"
 
-INCLUDE "..\BS66F360_LIBV413\BS66F360_LIBV413.AEX"
-#DEFINE EXTEND_FUNCTION_1A_INITIAL      _BS66F360_LIBV413_INITIAL
-#DEFINE EXTEND_FUNCTION_1A              _BS66F360_LIBV413
+#define SystemClock             2       ;0=8MHZ
+                                        ;1=12MHZ
+                                        ;2=16MHZ
+                                        
+#define _BS66F360_
+
+INCLUDE BS66F360.INC
+
+INCLUDE "MAIN_PROGRAM_20160302.MCU"
 
 ;--
 INCLUDE "..\USER_PROGRAM\USER_PROGRAM.AEX"

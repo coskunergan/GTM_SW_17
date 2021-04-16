@@ -9,9 +9,11 @@
 #ifndef _USER_PROGRAM_H
 #define _USER_PROGRAM_H
 
-#include    "..\TKS_GLOBE_VARIES.H"
+#define     _BS66F360_
+
+#include    "BS66F360.H"
+
 //#include    "..\MAIN_PROGRAM_V102\MAIN_PROGRAM_V102.H" 
-#include    "..\BS66F360_LIBV413\BS66F360_LIBV413.CEX"
 
 #include  "misratypedef.h"
 

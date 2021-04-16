@@ -1463,131 +1463,114 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
 /****************************************************************************/
 void Key_Procces(void)
 {
-    uint32_t temp_key_a;
     uint16_t temp16, temp16_a;
-    uint8_t i, j = 0;
+    uint8_t i, j;
 
-    if(SCAN_CYCLEF) // 10ms
+    Display_Refresh();
+
+    Key_Value = 0;
+    j = 0;
+    //---------- exKey Read ---------
+    if(i2cTouchKey_Read(0xC8, &temp16_a))
     {
-        Display_Refresh();
-        GET_KEY_BITMAP();
-        disableinterrupt();
-        temp_key_a = (uint32_t)((uint32_t)DATA_BUF[0] & 0xFF);
-        temp_key_a |= (uint32_t)((uint32_t)DATA_BUF[1] << 8);
-        temp_key_a |= (uint32_t)((uint32_t)DATA_BUF[2] << 16);
-        temp_key_a |= (uint32_t)((uint32_t)DATA_BUF[3] << 24);
-        Key_Value = 0;
-        j = 0;
-        //---------- exKey Read ---------
-        if(i2cTouchKey_Read(0xC8, &temp16_a))
+        temp16 = 1;
+        for(i = 0; i < 9 ; i++)
         {
-            temp16 = 1;
-            for(i = 0; i < 9 ; i++)
+            if(temp16_a & temp16)
             {
-                if(temp16_a & temp16)
-                {
-                    Key_Value = TouchKey_Table[i + KEY_BRIDGEA];
-                    j++;
-                }
-                temp16 <<= 1;
-            }
-        }
-        else
-        {
-            temp16_a = 0;
-        }
-        if(j)
-        {
-            Buzzer_Beep(KEY_BEEP_MS);
-        }
-        //--------------------------------
-        for(i = 0; i < 32; i++)
-        {
-            if(temp_key_a & (1UL << i))
-            {
-                Key_Value = TouchKey_Table[i + 1];
+                Key_Value = TouchKey_Table[i + KEY_BRIDGEA];
                 j++;
             }
+            temp16 <<= 1;
         }
-        if(j == 2) // multi keys
-        {
-            switch(Key_Value)
-            {
-                case KEY_SA1:
-                    Key_Value = KEY_SA2;
-                    break;
-                case KEY_SA3:
-                    Key_Value = KEY_SA4;
-                    break;
-                case KEY_SA5:
-                    Key_Value = KEY_SA6;
-                    break;
-                case KEY_SA7:
-                    Key_Value = KEY_SA8;
-                    break;
-                case KEY_SB3:
-                    Key_Value = KEY_SB2;
-                    break;
-                case KEY_SB5:
-                    Key_Value = KEY_SB4;
-                    break;
-                case KEY_SB7:
-                    Key_Value = KEY_SB6;
-                    break;
-                case KEY_SB9:
-                    Key_Value = KEY_SB8;
-                    break;
-                case KEY_SC3:
-                    Key_Value = KEY_SC2;
-                    break;
-                case KEY_SC5:
-                    Key_Value = KEY_SC4;
-                    break;
-                case KEY_SC7:
-                    Key_Value = KEY_SC6;
-                    break;
-                case KEY_SC9:
-                    Key_Value = KEY_SC8;
-                    break;
-                case KEY_SD1:
-                    Key_Value = KEY_SD2;
-                    break;
-                case KEY_SD3:
-                    Key_Value = KEY_SD4;
-                    break;
-                case KEY_SD5:
-                    Key_Value = KEY_SD6;
-                    break;
-                case KEY_SD7:
-                    Key_Value = KEY_SD8;
-                    break;
-                default:
-                    break;
-            }
-            //---- Version Case -----
-            if((System == SYSTEM_OFF) && ((temp_key_a & ((1UL << (KEY_DEC - 1)) | (1UL << (KEY_INC - 1)))) == ((1UL << (KEY_DEC - 1)) | (1UL << (KEY_INC - 1)))))
-            {
-                Key_Value = KEY_VERSION;
-            }
-            //-----------------------
-        }
-        if(j > 2)
-        {
-            Key_Value = KEY_FAIL;
-        }
-        //---- Bridge case -----
-        // if((temp_key_a & ((1UL << (KEY_SB0 - 1)) | (1UL << (KEY_SB1 - 1)) | (1UL << (KEY_SB3 - 1)) | (1UL << (KEY_SB5 - 1)) | (1UL << (KEY_SB7 - 1)) | (1UL << (KEY_SB9 - 1))))
-        //         && (temp16_a & 0x00FE))
-        // {
-        //     Key_Value = KEY_BRIDGEA;
-        // }
-        // if((temp_key_a & ((1UL << (KEY_SC0 - 1)) | (1UL << (KEY_SC1 - 1)) | (1UL << (KEY_SC3 - 1)) | (1UL << (KEY_SC5 - 1)) | (1UL << (KEY_SC7 - 1)) | (1UL << (KEY_SC9 - 1))))
-        //         && (temp16_d & 0x00FE))
-        // {
-        //     Key_Value = KEY_BRIDGED;
-        // }
-        enableinterrupt();
     }
+    else
+    {
+        temp16_a = 0;
+    }
+    if(j)
+    {
+        Buzzer_Beep(KEY_BEEP_MS);
+    }
+    //--------------------------------
+    if(j == 2) // multi keys
+    {
+        switch(Key_Value)
+        {
+            case KEY_SA1:
+                Key_Value = KEY_SA2;
+                break;
+            case KEY_SA3:
+                Key_Value = KEY_SA4;
+                break;
+            case KEY_SA5:
+                Key_Value = KEY_SA6;
+                break;
+            case KEY_SA7:
+                Key_Value = KEY_SA8;
+                break;
+            case KEY_SB3:
+                Key_Value = KEY_SB2;
+                break;
+            case KEY_SB5:
+                Key_Value = KEY_SB4;
+                break;
+            case KEY_SB7:
+                Key_Value = KEY_SB6;
+                break;
+            case KEY_SB9:
+                Key_Value = KEY_SB8;
+                break;
+            case KEY_SC3:
+                Key_Value = KEY_SC2;
+                break;
+            case KEY_SC5:
+                Key_Value = KEY_SC4;
+                break;
+            case KEY_SC7:
+                Key_Value = KEY_SC6;
+                break;
+            case KEY_SC9:
+                Key_Value = KEY_SC8;
+                break;
+            case KEY_SD1:
+                Key_Value = KEY_SD2;
+                break;
+            case KEY_SD3:
+                Key_Value = KEY_SD4;
+                break;
+            case KEY_SD5:
+                Key_Value = KEY_SD6;
+                break;
+            case KEY_SD7:
+                Key_Value = KEY_SD8;
+                break;
+            default:
+                break;
+        }
+        //---- Version Case -----
+        // if((System == SYSTEM_OFF) && ((temp_key_a & ((1UL << (KEY_DEC - 1)) | (1UL << (KEY_INC - 1)))) == ((1UL << (KEY_DEC - 1)) | (1UL << (KEY_INC - 1)))))
+        // {
+        //     Key_Value = KEY_VERSION;
+        // }
+        //-----------------------
+    }
+    if(j > 2)
+    {
+        Key_Value = KEY_FAIL;
+    }
+    //---- Bridge case -----
+    // if((temp_key_a & ((1UL << (KEY_SB0 - 1)) | (1UL << (KEY_SB1 - 1)) | (1UL << (KEY_SB3 - 1)) | (1UL << (KEY_SB5 - 1)) | (1UL << (KEY_SB7 - 1)) | (1UL << (KEY_SB9 - 1))))
+    //         && (temp16_a & 0x00FE))
+    // {
+    //     Key_Value = KEY_BRIDGEA;
+    // }
+    // if((temp_key_a & ((1UL << (KEY_SC0 - 1)) | (1UL << (KEY_SC1 - 1)) | (1UL << (KEY_SC3 - 1)) | (1UL << (KEY_SC5 - 1)) | (1UL << (KEY_SC7 - 1)) | (1UL << (KEY_SC9 - 1))))
+    //         && (temp16_d & 0x00FE))
+    // {
+    //     Key_Value = KEY_BRIDGED;
+    // }
+
     //-------------------
     if(Key_Value == 0)
     {

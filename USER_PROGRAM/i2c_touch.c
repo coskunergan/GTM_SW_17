@@ -10,14 +10,13 @@
 
 #define     SDA               _pb0
 #define     SCL               _pb1
-#define     SDA_INPUT()       _pbc0=1;_pbpu0=1
-#define     SDA_OUTPUT()      _pbc0=0
+#define     SDA_INPUT()       {_pbc0=1;_pbpu0=1;}
+#define     SDA_OUTPUT()      {_pbc0=0;}
 
 #define     COMMON_SDA           SDA
 #define     COMMON_SCL           SCL
 #define     COMMON_SDA_INPUT()   SDA_INPUT();
 #define     COMMON_SDA_OUTPUT()  SDA_OUTPUT();
-
 
 /****************************************************************************/
 void DelayI2C(void)
@@ -29,13 +28,58 @@ void DelayI2C(void)
     }
 }
 /****************************************************************************/
+void i2cSendByte(uint8_t byte)
+{
+    uint8_t i = 0x80;
+
+    while(i)
+    {
+        COMMON_SCL = 0;         
+        if(byte & i)
+        {
+            COMMON_SDA = 1;
+        }
+        else
+        {
+            COMMON_SDA = 0;
+        }
+        DelayI2C();               
+        COMMON_SCL = 1;
+        i >>= 1;
+        DelayI2C();        
+    }
+    COMMON_SCL = 0;
+}
+/****************************************************************************/
+uint8_t i2cGetByte(void)
+{
+    uint8_t byte = 0, i = 0x80;
+
+    COMMON_SDA_INPUT();
+
+    while(i)
+    {        
+        COMMON_SCL = 0;
+        DelayI2C();     
+        COMMON_SCL = 1;        
+        DelayI2C();  
+        if(SDA == 0)
+        {
+            byte |= i;
+        }           
+        i >>= 1;
+    }    
+    COMMON_SCL = 0;    
+    COMMON_SDA_OUTPUT();
+    return byte;
+}
+/****************************************************************************/
 void i2cTouchKey_Write(uint8_t addr, uint8_t *buffer)
 {
     uint8_t bitnum, i, temp;
 
     addr &= 0xFE; // write bit active
 
-    COMMON_SDA_OUTPUT();
     COMMON_SCL = 0;
     COMMON_SDA = 1;
     DelayI2C();
@@ -44,137 +88,92 @@ void i2cTouchKey_Write(uint8_t addr, uint8_t *buffer)
     COMMON_SDA = 0;
     DelayI2C();
     COMMON_SCL = 0;
-    for(bitnum = 0; bitnum < 8; bitnum++)
-    {
-        if(addr & 0x80)
-        {
-            COMMON_SDA = 1;
-        }
-        else
-        {
-            COMMON_SDA = 0;
-        }
-        DelayI2C();
-        COMMON_SCL = 1;
-        addr <<= 1;
-        DelayI2C();
-        COMMON_SCL = 0;
-    }
+    i2cSendByte(addr);
     DelayI2C();
     COMMON_SCL = 1;
     DelayI2C();
     COMMON_SCL = 0;
     for(i = 0; i < 14; i++)
     {
-        temp = *buffer++;
-        for(bitnum = 0; bitnum < 8; bitnum++)
-        {
-            if(temp & 0x80)
-            {
-                COMMON_SDA = 1;
-            }
-            else
-            {
-                COMMON_SDA = 0;
-            }
-            DelayI2C();
-            COMMON_SCL = 1;
-            DelayI2C();
-            temp <<= 1;
-            COMMON_SCL = 0;
-        }
+        i2cSendByte(*buffer++);
         DelayI2C();
         COMMON_SCL = 1;
-        DelayI2C();
-        COMMON_SCL = 0;
-        DelayI2C();
-    }  
-    DelayI2C();
-    COMMON_SDA_INPUT();
-}
-/****************************************************************************/
-bool i2cTouchKey_Read(uint8_t addr, uint16_t *val)
-{
-    uint8_t  bitnum, tempL;
-
-    addr |= 0x1; // read bit set
-
-    tempL = 0;
-
-    COMMON_SDA_OUTPUT();
-    COMMON_SCL = 0;
-    DelayI2C();
-    COMMON_SDA = 1;
-    DelayI2C();
-    COMMON_SCL = 1;
-    DelayI2C();
-    COMMON_SDA = 0;
-    DelayI2C();
-    COMMON_SCL = 0;
-
-    for(bitnum = 0; bitnum < 8; bitnum++)
-    {
-        if(addr & 0x80)
-        {
-            COMMON_SDA = 1;
-        }
-        else
-        {
-            COMMON_SDA = 0;
-        }
-        DelayI2C();
-        COMMON_SCL = 1;
-        addr <<= 1;
-        DelayI2C();
+        DelayI2C(); //ACK
         COMMON_SCL = 0;
     }
-
     DelayI2C();
+}
+/****************************************************************************/
+bool i2cTouchKey_Read(uint8_t addr, uint32_t *val)
+{
+
+    disableinterrupt();
+
+    // Send Start Bit
+    COMMON_SDA_OUTPUT();
+    COMMON_SCL = 1; 
+    DelayI2C();    
+    COMMON_SDA = 0;
+    DelayI2C();
+    COMMON_SCL = 0; 
+
+    i2cSendByte(addr | 0x01);
+
+    // Read ACK Bit
     COMMON_SDA_INPUT();
+    DelayI2C();    
     COMMON_SCL = 1;
     DelayI2C();
     if(SDA)
     {
+        while(1);              
+        enableinterrupt();
         return FALSE;
     }
-    DelayI2C();
+    DelayI2C();    
     COMMON_SCL = 0;
     DelayI2C();
 
-    for(bitnum = 0; bitnum < 8; bitnum++)
-    {
-        COMMON_SCL = 1;
-        tempL <<= 1;
-        if(!SDA)
-        {
-            tempL |= 1;
-        }
-        COMMON_SCL = 0;
-    }
-    *val = (uint16_t)tempL;
+    *val =  i2cGetByte();
 
-    COMMON_SDA_OUTPUT();
+    // ACK Bit
     COMMON_SDA = 0;
     DelayI2C();
     COMMON_SCL = 1;
     DelayI2C();
     COMMON_SCL = 0;
     DelayI2C();
-    COMMON_SDA_INPUT();
-    DelayI2C();
 
-    for(bitnum = 0; bitnum < 8; bitnum++)
-    {
-        COMMON_SCL = 1;
-        tempL <<= 1;
-        if(!SDA)
-        {
-            tempL |= 1;
-        }
-        COMMON_SCL = 0;
-    }
-    *val |= ((uint16_t)tempL << 8);
+    *val |= ((uint32_t)i2cGetByte() << 8);
+
+    // ACK Bit
+    COMMON_SDA = 0;
     DelayI2C();
+    COMMON_SCL = 1;
+    DelayI2C();
+    COMMON_SCL = 0;    
+    DelayI2C();
+    
+    *val |= ((uint32_t)i2cGetByte() << 16);
+    
+    // Send NACK + Stop Bits
+    COMMON_SDA = 1;
+    DelayI2C();
+    COMMON_SCL = 1;
+    DelayI2C();   
+    COMMON_SCL = 0;
+    DelayI2C();   
+    COMMON_SDA = 0;
+    DelayI2C();
+    COMMON_SCL = 1;
+    DelayI2C();
+    COMMON_SDA = 1;
+
+    DelayI2C();
+    COMMON_SCL = 0;
+
+    enableinterrupt();
+
     return TRUE;
 }
 /****************************************************************************/

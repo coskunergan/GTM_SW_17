@@ -49,6 +49,7 @@ void USER_PROGRAM_INITIAL(void)
 //-------------------------------------------------   
     Uart_Init();
     System_Initalize();
+    enableinterrupt();
 }
 /****************************************************************************/
 void USER_PROGRAM(void)

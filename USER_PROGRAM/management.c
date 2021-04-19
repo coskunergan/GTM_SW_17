@@ -74,16 +74,18 @@ void System_Initalize(void) // 6 zone ok
 
     Total_Power_Limit = DEFAULT_POWER_LIMIT;
 
-    Start_Timer(ZONE_STATE_PROCCES_TIMER, ZONE_STATE_PROCCES_TIMEOUT + FULL_SEGMENT_TEST_DELAY);
-    Start_Timer(UART_PROCCES_TIMER, UART_PROCCES_TIMEOUT);
-    Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT);
-    Start_Timer(SECOND_PROCCES_TIMER, SECOND_PROCCES_TIMEOUT);
-    Start_Timer(POWER_LIMIT_PROCCES_TIMER, POWER_LIMIT_PROCCES_TIMEOUT);
-    Start_Timer(TIME_DISPLAY_PROCCES_TIMER, _SEC(1.1));
-#ifdef IRDA_CONTROL_ACTIVE
-    Start_Timer(IRDA_PROCCES_TIMER, IRDA_PROCCES_TIMEOUT);
-#endif
-    Start_Timer(SYSTEM_SAFETY_TIMER, SYSTEM_SAFETY_TIMEOUT);
+//     Start_Timer(ZONE_STATE_PROCCES_TIMER, ZONE_STATE_PROCCES_TIMEOUT + FULL_SEGMENT_TEST_DELAY);
+//     Start_Timer(UART_PROCCES_TIMER, UART_PROCCES_TIMEOUT);
+//     Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT);
+//     Start_Timer(SECOND_PROCCES_TIMER, SECOND_PROCCES_TIMEOUT);
+//     Start_Timer(POWER_LIMIT_PROCCES_TIMER, POWER_LIMIT_PROCCES_TIMEOUT);
+//     Start_Timer(TIME_DISPLAY_PROCCES_TIMER, _SEC(1.1));
+// #ifdef IRDA_CONTROL_ACTIVE
+//     Start_Timer(IRDA_PROCCES_TIMER, IRDA_PROCCES_TIMEOUT);
+// #endif
+//     Start_Timer(SYSTEM_SAFETY_TIMER, SYSTEM_SAFETY_TIMEOUT);
+    Start_Timer(KEY_SEARCH_TIMER, KEY_SEARCH_TIMEOUT);
+    
     Relay_Zero();
     BACKLIGHT_LEDS_OFF();
     POWER_ICON_ON();
@@ -1268,9 +1270,9 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             break;
         case TIME_DISPLAY_PROCCES_TIMER:
             Start_Timer(TIME_DISPLAY_PROCCES_TIMER, TIME_DISPLAY_PROCCES_TIMEOUT);
-            disableinterrupt();
+            //disableinterrupt();
             Time_Display_Procces();
-            enableinterrupt();
+            //enableinterrupt();
             break;
             case_group(POWER_REDUCTION_TIMER):
                 zone = timer_id - ZONE1_POWER_REDUCTION_TIMER;
@@ -1456,6 +1458,10 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
 #endif
 #endif
             break;
+        case KEY_SEARCH_TIMER:
+            Start_Timer(KEY_SEARCH_TIMER, KEY_SEARCH_TIMEOUT);
+            Key_Procces();
+        break;
         default:
             break;
     }
@@ -1463,35 +1469,38 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
 /****************************************************************************/
 void Key_Procces(void)
 {
-    uint16_t temp16, temp16_a;
+    uint16_t temp16;
+    uint32_t temp16_a;
     uint8_t i, j;
 
-    Display_Refresh();
+    //Display_Refresh();
 
     Key_Value = 0;
-    j = 0;
+    j = 0;    
     //---------- exKey Read ---------
     if(i2cTouchKey_Read(0xC8, &temp16_a))
     {
-        temp16 = 1;
-        for(i = 0; i < 9 ; i++)
+        if(temp16_a)
         {
-            if(temp16_a & temp16)
-            {
-                Key_Value = TouchKey_Table[i + KEY_BRIDGEA];
-                j++;
-            }
-            temp16 <<= 1;
+            Buzzer_Beep(10);
         }
+        // temp16 = 1;
+        // for(i = 0; i < 9 ; i++)
+        // {
+        //     if(temp16_a & temp16)
+        //     {
+        //         Key_Value = TouchKey_Table[i + KEY_BRIDGEA];
+        //         j++;
+        //     }
+        //     temp16 <<= 1;
+        // }
     }
     else
     {
+        //Buzzer_Beep(200);
         temp16_a = 0;
     }
-    if(j)
-    {
-        Buzzer_Beep(KEY_BEEP_MS);
-    }
+    return;
     //--------------------------------
     if(j == 2) // multi keys
     {

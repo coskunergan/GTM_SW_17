@@ -83,7 +83,7 @@ void Irda_Send(Irda_Button_t button)
         default:
             break;
     }
-    disableinterrupt();
+    //disableinterrupt();
     Send_Start_Bit();
     for(i = 0; i < 32; i++)
     {
@@ -98,7 +98,7 @@ void Irda_Send(Irda_Button_t button)
         buffer <<= 1;
     }
     Send_Low_Bit();	// Stop bit
-    enableinterrupt();	
+    //enableinterrupt();	
 }
 #endif
 /****************************************************************************/

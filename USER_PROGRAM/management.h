@@ -14,7 +14,6 @@
 #define System_Procces() \
     Procces_Uart();\
     Procces_Scheduled_Timer();\
-    Key_Procces();\
 
 
 static const uint8_t TouchKey_Table[] =

@@ -518,7 +518,7 @@ void Display_DotPointWrite(Display_t sel, bool dot_point)
         if(dot_point)
         {
             Temp_videoRamOven[0][5] |= dbit(seg_db);
-        }        
+        }
     }
     else if(sel == DISPLAY_TIME_HIGH)
     {
@@ -526,7 +526,7 @@ void Display_DotPointWrite(Display_t sel, bool dot_point)
         if(dot_point)
         {
             Temp_videoRamOven[0][4] |= dbit(seg_db);
-        } 
+        }
     }
     else
     {
@@ -621,24 +621,24 @@ void Display_Refresh(void)
     uint8_t buffer[14];
 
     i2cTouchKey_Write(0xA8, buffer);
-    //-----------------------------    
+    //-----------------------------
     i2cTouchKey_Write(0xB8, buffer);
     //------------------------------
-    buffer[0]=Temp_videoRamOven[0][1];
-    buffer[1]=Temp_videoRamOven[0][2];
-    buffer[2]=Temp_videoRamOven[0][3];
-    buffer[3]=Temp_videoRamOven[0][4];
-    buffer[4]=Temp_videoRamOven[0][5];
-    buffer[5]=0;    
-    buffer[6]=0xBA;
-    buffer[7]=Temp_videoRamOven[1][1];
-    buffer[8]=Temp_videoRamOven[1][2];
-    buffer[9]=Temp_videoRamOven[1][3];
-    buffer[10]=Temp_videoRamOven[1][4];
-    buffer[11]=Temp_videoRamOven[1][5];
-    buffer[12]=0;    
-    buffer[13]=0xBA;    
-    i2cTouchKey_Write(0xC8, buffer);  
+    buffer[0] = Temp_videoRamOven[0][1];
+    buffer[1] = Temp_videoRamOven[0][2];
+    buffer[2] = Temp_videoRamOven[0][3];
+    buffer[3] = Temp_videoRamOven[0][4];
+    buffer[4] = Temp_videoRamOven[0][5];
+    buffer[5] = 0;
+    buffer[6] = 0xBA;
+    buffer[7] = Temp_videoRamOven[1][1];
+    buffer[8] = Temp_videoRamOven[1][2];
+    buffer[9] = Temp_videoRamOven[1][3];
+    buffer[10] = Temp_videoRamOven[1][4];
+    buffer[11] = Temp_videoRamOven[1][5];
+    buffer[12] = 0;
+    buffer[13] = 0xBA;
+    i2cTouchKey_Write(0xC8, buffer);
 }
 /****************************************************************************/
 /****************************************************************************/

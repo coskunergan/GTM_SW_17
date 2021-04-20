@@ -17,6 +17,7 @@ typedef enum
     DISPLAY_B,
     DISPLAY_C,
     DISPLAY_D,
+    DISPLAY_E,
     DISPLAY_TIME_LOW,
     DISPLAY_TIME_HIGH,
     NUMBEROFDISPLAY,
@@ -75,6 +76,7 @@ typedef enum
 #define seg_db  3
 #define dbit(x)  (1<<x)
 
+void DelayMs(volatile uint8_t t);
 void Display_Refresh(void);
 void Display_Time_Tick(void);
 void PowerOn_Display_Full(void);

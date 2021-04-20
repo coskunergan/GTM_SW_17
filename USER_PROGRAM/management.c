@@ -74,18 +74,18 @@ void System_Initalize(void) // 6 zone ok
 
     Total_Power_Limit = DEFAULT_POWER_LIMIT;
 
-//     Start_Timer(ZONE_STATE_PROCCES_TIMER, ZONE_STATE_PROCCES_TIMEOUT + FULL_SEGMENT_TEST_DELAY);
-//     Start_Timer(UART_PROCCES_TIMER, UART_PROCCES_TIMEOUT);
-//     Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT);
-//     Start_Timer(SECOND_PROCCES_TIMER, SECOND_PROCCES_TIMEOUT);
-//     Start_Timer(POWER_LIMIT_PROCCES_TIMER, POWER_LIMIT_PROCCES_TIMEOUT);
-//     Start_Timer(TIME_DISPLAY_PROCCES_TIMER, _SEC(1.1));
-// #ifdef IRDA_CONTROL_ACTIVE
-//     Start_Timer(IRDA_PROCCES_TIMER, IRDA_PROCCES_TIMEOUT);
-// #endif
-//     Start_Timer(SYSTEM_SAFETY_TIMER, SYSTEM_SAFETY_TIMEOUT);
+    Start_Timer(ZONE_STATE_PROCCES_TIMER, ZONE_STATE_PROCCES_TIMEOUT + FULL_SEGMENT_TEST_DELAY);
+    Start_Timer(UART_PROCCES_TIMER, UART_PROCCES_TIMEOUT);
+    Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT);
+    Start_Timer(SECOND_PROCCES_TIMER, SECOND_PROCCES_TIMEOUT);
+    Start_Timer(POWER_LIMIT_PROCCES_TIMER, POWER_LIMIT_PROCCES_TIMEOUT);
+    Start_Timer(TIME_DISPLAY_PROCCES_TIMER, _SEC(1.1));
+#ifdef IRDA_CONTROL_ACTIVE
+    Start_Timer(IRDA_PROCCES_TIMER, IRDA_PROCCES_TIMEOUT);
+#endif
+    Start_Timer(SYSTEM_SAFETY_TIMER, SYSTEM_SAFETY_TIMEOUT);
     Start_Timer(KEY_SEARCH_TIMER, KEY_SEARCH_TIMEOUT);
-    
+
     Relay_Zero();
     BACKLIGHT_LEDS_OFF();
     POWER_ICON_ON();
@@ -1090,12 +1090,12 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             break;
         case ZONE_STATE_PROCCES_TIMER:
             Start_Timer(ZONE_STATE_PROCCES_TIMER, ZONE_STATE_PROCCES_TIMEOUT);
-            disableinterrupt();
+            //disableinterrupt();
             for(zone = 0; zone < NUMBER_OF_ZONE; zone++)
             {
                 Zone_Procces(zone);
             }
-            enableinterrupt();
+            //enableinterrupt();
             break;
         case DISPLAY_FLIP_TIMER:
             for(zone = 0; zone < NUMBER_OF_ZONE; zone++)
@@ -1461,46 +1461,60 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
         case KEY_SEARCH_TIMER:
             Start_Timer(KEY_SEARCH_TIMER, KEY_SEARCH_TIMEOUT);
             Key_Procces();
-        break;
+            break;
         default:
             break;
     }
 }
 /****************************************************************************/
-void Key_Procces(void)
+void Key_Procces(void) // 5 zone ok
 {
-    uint16_t temp16;
-    uint32_t temp16_a;
+    uint32_t temp32_t, temp32_a, temp32_b, temp32_c;
     uint8_t i, j;
 
-    //Display_Refresh();
-
     Key_Value = 0;
-    j = 0;    
+    j = 0;
     //---------- exKey Read ---------
-    if(i2cTouchKey_Read(0xC8, &temp16_a))
+    if(i2cTouchKey_Read(0xA8, &temp32_a))
     {
-        if(temp16_a)
+        temp32_t = 1;
+        for(i = 0; i < 18 ; i++)
         {
-            Buzzer_Beep(10);
+            if(temp32_a & temp32_t)
+            {
+                Key_Value = TouchKey_Table_AB[i];
+                j++;
+            }
+            temp32_t <<= 1;
         }
-        // temp16 = 1;
-        // for(i = 0; i < 9 ; i++)
-        // {
-        //     if(temp16_a & temp16)
-        //     {
-        //         Key_Value = TouchKey_Table[i + KEY_BRIDGEA];
-        //         j++;
-        //     }
-        //     temp16 <<= 1;
-        // }
     }
-    else
+    if(i2cTouchKey_Read(0xB8, &temp32_b))
     {
-        //Buzzer_Beep(200);
-        temp16_a = 0;
+        temp32_t = 1;
+        for(i = 0; i < 18 ; i++)
+        {
+            if(temp32_b & temp32_t)
+            {
+                Key_Value = TouchKey_Table_EC[i];
+                j++;
+            }
+            temp32_t <<= 1;
+        }
     }
-    return;
+    if(i2cTouchKey_Read(0xC8, &temp32_c))
+    {
+        temp32_t = 1;
+        for(i = 0; i < 16 ; i++)
+        {
+            if(temp32_c & temp32_t)
+            {
+                Key_Value = TouchKey_Table_D[i];
+                j++;
+            }
+            temp32_t <<= 1;
+        }
+    }
+    Display_Refresh();
     //--------------------------------
     if(j == 2) // multi keys
     {
@@ -1558,10 +1572,10 @@ void Key_Procces(void)
                 break;
         }
         //---- Version Case -----
-        // if((System == SYSTEM_OFF) && ((temp_key_a & ((1UL << (KEY_DEC - 1)) | (1UL << (KEY_INC - 1)))) == ((1UL << (KEY_DEC - 1)) | (1UL << (KEY_INC - 1)))))
-        // {
-        //     Key_Value = KEY_VERSION;
-        // }
+        if((System == SYSTEM_OFF) && ((temp32_c & 0x3) == 0x3))
+        {
+            Key_Value = KEY_VERSION;
+        }
         //-----------------------
     }
     if(j > 2)
@@ -1569,17 +1583,14 @@ void Key_Procces(void)
         Key_Value = KEY_FAIL;
     }
     //---- Bridge case -----
-    // if((temp_key_a & ((1UL << (KEY_SB0 - 1)) | (1UL << (KEY_SB1 - 1)) | (1UL << (KEY_SB3 - 1)) | (1UL << (KEY_SB5 - 1)) | (1UL << (KEY_SB7 - 1)) | (1UL << (KEY_SB9 - 1))))
-    //         && (temp16_a & 0x00FE))
-    // {
-    //     Key_Value = KEY_BRIDGEA;
-    // }
-    // if((temp_key_a & ((1UL << (KEY_SC0 - 1)) | (1UL << (KEY_SC1 - 1)) | (1UL << (KEY_SC3 - 1)) | (1UL << (KEY_SC5 - 1)) | (1UL << (KEY_SC7 - 1)) | (1UL << (KEY_SC9 - 1))))
-    //         && (temp16_d & 0x00FE))
-    // {
-    //     Key_Value = KEY_BRIDGED;
-    // }
-
+     if((temp32_a & 0xFE) && (temp32_a & 0x1FC00))           
+     {
+         Key_Value = KEY_BRIDGEA;
+     }    
+     if((temp32_c & 0x1FC0) && (temp32_b & 0xFE))           
+     {
+         Key_Value = KEY_BRIDGED;
+     }
     //-------------------
     if(Key_Value == 0)
     {
@@ -1700,6 +1711,18 @@ void Key_Procces(void)
                         }
                         KeepWarm_Procces();
                         break;
+                    case KEY_WARM_E:
+                        Buzzer_Beep(KEY_BEEP_MS);
+                        Select_Zone = ZONE_NONE;
+                        OvenKeepWarm[ZONE5]++;
+                        Zone_Step[ZONE5] = STEP_0;
+                        BarDisplaySeep_Timer[ZONE5] = 0;
+                        if(OvenKeepWarm[ZONE5] == NUMBER_OF_WARM)
+                        {
+                            OvenKeepWarm[ZONE5] = NO_WARM;
+                        }
+                        KeepWarm_Procces();
+                        break;
                     case KEY_LOCK:
                         Buzzer_Beep(KEY_BEEP_MS);
                         Select_Zone = ZONE_NONE;
@@ -1797,6 +1820,10 @@ void Key_Procces(void)
                     Select_Zone = ZONE4;
                     Slider_Value = 0;
                     break;
+                case KEY_SE0:
+                    Select_Zone = ZONE5;
+                    Slider_Value = 0;
+                    break;
                 case KEY_SA1:
                     Select_Zone = ZONE1;
                     Slider_Value = 1;
@@ -1811,6 +1838,10 @@ void Key_Procces(void)
                     break;
                 case KEY_SD1:
                     Select_Zone = ZONE4;
+                    Slider_Value = 1;
+                    break;
+                case KEY_SE1:
+                    Select_Zone = ZONE5;
                     Slider_Value = 1;
                     break;
                 case KEY_SA2:
@@ -1829,6 +1860,10 @@ void Key_Procces(void)
                     Select_Zone = ZONE4;
                     Slider_Value = 2;
                     break;
+                case KEY_SE2:
+                    Select_Zone = ZONE5;
+                    Slider_Value = 2;
+                    break;
                 case KEY_SA3:
                     Select_Zone = ZONE1;
                     Slider_Value = 3;
@@ -1843,6 +1878,10 @@ void Key_Procces(void)
                     break;
                 case KEY_SD3:
                     Select_Zone = ZONE4;
+                    Slider_Value = 3;
+                    break;
+                case KEY_SE3:
+                    Select_Zone = ZONE5;
                     Slider_Value = 3;
                     break;
                 case KEY_SA4:
@@ -1861,6 +1900,10 @@ void Key_Procces(void)
                     Select_Zone = ZONE4;
                     Slider_Value = 4;
                     break;
+                case KEY_SE4:
+                    Select_Zone = ZONE5;
+                    Slider_Value = 4;
+                    break;
                 case KEY_SA5:
                     Select_Zone = ZONE1;
                     Slider_Value = 5;
@@ -1875,6 +1918,10 @@ void Key_Procces(void)
                     break;
                 case KEY_SD5:
                     Select_Zone = ZONE4;
+                    Slider_Value = 5;
+                    break;
+                case KEY_SE5:
+                    Select_Zone = ZONE5;
                     Slider_Value = 5;
                     break;
                 case KEY_SA6:
@@ -1893,6 +1940,10 @@ void Key_Procces(void)
                     Select_Zone = ZONE4;
                     Slider_Value = 6;
                     break;
+                case KEY_SE6:
+                    Select_Zone = ZONE5;
+                    Slider_Value = 6;
+                    break;
                 case KEY_SA7:
                     Select_Zone = ZONE1;
                     Slider_Value = 7;
@@ -1907,6 +1958,10 @@ void Key_Procces(void)
                     break;
                 case KEY_SD7:
                     Select_Zone = ZONE4;
+                    Slider_Value = 7;
+                    break;
+                case KEY_SE7:
+                    Select_Zone = ZONE5;
                     Slider_Value = 7;
                     break;
                 case KEY_SA8:
@@ -1925,6 +1980,10 @@ void Key_Procces(void)
                     Select_Zone = ZONE4;
                     Slider_Value = 8;
                     break;
+                case KEY_SE8:
+                    Select_Zone = ZONE5;
+                    Slider_Value = 8;
+                    break;
                 case KEY_SA9:
                     Select_Zone = ZONE1;
                     Slider_Value = 9;
@@ -1941,6 +2000,10 @@ void Key_Procces(void)
                     Select_Zone = ZONE4;
                     Slider_Value = 9;
                     break;
+                case KEY_SE9:
+                    Select_Zone = ZONE5;
+                    Slider_Value = 9;
+                    break;
                 case KEY_SAA:
                     Select_Zone = ZONE1;
                     Slider_Value = 10;
@@ -1955,6 +2018,10 @@ void Key_Procces(void)
                     break;
                 case KEY_SDA:
                     Select_Zone = ZONE4;
+                    Slider_Value = 10;
+                    break;
+                case KEY_SEA:
+                    Select_Zone = ZONE5;
                     Slider_Value = 10;
                     break;
                 default:

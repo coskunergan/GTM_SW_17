@@ -174,6 +174,22 @@
 #define KEY_SD8        65
 #define KEY_FAIL       66
 #define KEY_VERSION    67
+
+#define KEY_BRIDGEE    70
+#define KEY_SEA        71
+#define KEY_SE9        72
+#define KEY_SE7        73
+#define KEY_SE5        74
+#define KEY_SE3        75
+#define KEY_SE1        76
+#define KEY_SE0        77
+#define KEY_WARM_E     78
+
+#define KEY_SE2        79
+#define KEY_SE4        80
+#define KEY_SE6        81
+#define KEY_SE8        82
+
 #define KEY_IGNORE     0
 
 #define disableinterrupt() 	_emi=0

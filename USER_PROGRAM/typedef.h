@@ -63,6 +63,15 @@ typedef enum
 
 typedef enum
 {
+    UART1 = 0,
+    UART2,
+    UART3,
+    UART_NONE,
+    NUMBER_OF_UART = UART_NONE
+} Uart_t;
+
+typedef enum
+{
     STEP_0 = 0,
     STEP_1,
     STEP_2,

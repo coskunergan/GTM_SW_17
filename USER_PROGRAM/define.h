@@ -38,30 +38,28 @@
 #define PWM_595_CLK _pa2
 #define PWM_595_DTA _pa0
 
-#define IRDA_PIN   _pa1
+#define IRDA_PIN   
 
-#define DISPLAY_CLOCK_PIN _pa6
-#define DISPLAY_A_PIN    _pe4
-#define DISPLAY_B_PIN    _pa6
-#define DISPLAY_C_PIN    _pa7
-#define DISPLAY_D_PIN    _pf2
+#define CD4052_A         _pc5
+#define CD4052_B         _pc4
+
 //PBS1  PBS17 PBS16 PBS15 PBS14 || PBS13 PBS12 PBS11 PBS10
 //          PB7         PB6            PB5         PB4
 #define BEEP_ON       _pbs11=0;_pbs10=1; // PE4
 #define BEEP_OFF      _pbs11=0;_pbs10=0;
 
-#define Relay_Pull()    _pa5=1
-#define Relay_Zero()    _pa5=0
+#define Relay_Pull()    _pa5=1;_pe1=1;
+#define Relay_Zero()    _pa5=0;_pe1=0
 
-#define BACKLIGHT_LEDS_OFF()    _pe0=0
-#define BACKLIGHT_LEDS_ON()    _pe0=1
+#define BACKLIGHT_LEDS_OFF()    
+#define BACKLIGHT_LEDS_ON()    
 
-#define CONTROL_LEDS_OFF()    _pe1=0
-#define CONTROL_LEDS_ON()    _pe1=1
+#define CONTROL_LEDS_OFF()   
+#define CONTROL_LEDS_ON()    
 
-#define POWER_ICON_OFF()    _pa4=1
-#define POWER_ICON_ON()    _pa4=0
-#define POWER_ICON_TOGGLE() _pa4=!_pa4
+#define POWER_ICON_OFF()    
+#define POWER_ICON_ON()    
+#define POWER_ICON_TOGGLE() 
 
 #ifdef FAN_SWAP_ACTIVE
 #define FAN1_PIN      _pe6
@@ -71,10 +69,14 @@
 #define FAN2_PIN      _pe6
 #endif
 
+#define FAN3_PIN      _pe2
+
 #define FAN1_RUN()    FAN1_PIN=1
 #define FAN1_OFF()    FAN1_PIN=0
 #define FAN2_RUN()    FAN2_PIN=1
 #define FAN2_OFF()    FAN2_PIN=0
+#define FAN3_RUN()    FAN3_PIN=1
+#define FAN3_OFF()    FAN3_PIN=0
 
 #define KEY_BEEP_MS   		200
 #define START_BEEP_MS   	500

@@ -20,12 +20,12 @@ uint8_t last_cooling[FAN_COUNT] = {0};
 /****************************************************************************/
 /****************************************************************************/
 /****************************************************************************/
-void Fan_Control_Tick_Ms(void)
+inline void Fan_Control_Tick_Ms(void)
 {
     uint8_t i;
     if(Pwm_Counter == 0)
     {
-        Pwm_Counter = 10;
+        Pwm_Counter = 20;
     }
     for(i = 0; i < FAN_COUNT; i++)
     {
@@ -39,6 +39,9 @@ void Fan_Control_Tick_Ms(void)
                 case FAN2:
                     FAN2_RUN();
                     break;
+                case FAN3:
+                    FAN3_RUN();
+                    break;                    
             }
         }
         else
@@ -51,6 +54,9 @@ void Fan_Control_Tick_Ms(void)
                 case FAN2:
                     FAN2_OFF();
                     break;
+                case FAN3:
+                    FAN3_OFF();
+                    break;                    
             }
         }
     }
@@ -71,10 +77,10 @@ void FanSpeed_Control(FanSpeed_t speed, Fan_t FanX)
             Pwm_Value[FanX] = 2;
             break;
         case FAN_MID:
-            Pwm_Value[FanX] = 5;
+            Pwm_Value[FanX] = 3;
             break;
         case FAN_MAX:
-            Pwm_Value[FanX] = 10;
+            Pwm_Value[FanX] = 20;
             break;
         default:
             break;
@@ -88,12 +94,12 @@ void Add_Fan_Totalizer(Zone_t zoneX, Zone_t zoneY, Fan_t FanX)
     {
         if((Zone_Errors[zoneX] | Zone_Errors[zoneY]) & (OVERHEAT | EX_OVERHEAT | IGBT_OVERHEAT))
         {
-            Fan_Coff[FanX] = 15;
+            Fan_Coff[FanX] = 16;
         }
         else if(last_cooling[FanX] == 0 && Fan_Coff[FanX])
         {
             last_cooling[FanX] = 1;
-            Fan_Coff[FanX] = 15;
+            Fan_Coff[FanX] = 16;
         }
     }
 #ifdef PAN_DEDECT_ACTIVE
@@ -117,31 +123,33 @@ void Fan_Procces(void)
     //-----------------------
     Add_Fan_Totalizer(ZONE1, ZONE2, FAN1);
     Add_Fan_Totalizer(ZONE3, ZONE4, FAN2);
+    Add_Fan_Totalizer(ZONE5, ZONE5, FAN3);
     //-----------------------
     for(i = 0; i < FAN_COUNT; i++)
     {
-        if(Fan_Coff[i] > 80)
+        if(Fan_Coff[i] == 0)
         {
-            Fan_Coff[i] = 80;
+            Pwm_Value[i] = 0;
         }
-        //------------------
-        Pwm_Value[i] = (Fan_Coff[i] >> 3);
-        //------------------
-        if((Fan_Coff[i] >= 8) && (Fan_Coff[i] <= 16))
+        else if(Fan_Coff[i] <= 16)
         {
+            Pwm_Value[i] = 1;
             Fan_Coff[i] -= 1;
         }
         else if((Fan_Coff[i] > 16) && (Fan_Coff[i] <= 32))
         {
+            Pwm_Value[i] = 2;
             Fan_Coff[i] -= 2;
         }
-        else if((Fan_Coff[i] > 32) && (Fan_Coff[i] <= 48))
+        else if((Fan_Coff[i] > 32) && (Fan_Coff[i] <= 64))
         {
+            Pwm_Value[i] = 3;
             Fan_Coff[i] -= 4;
         }
-        else if((Fan_Coff[i] > 48) && (Fan_Coff[i] <= 80))
+        else if(Fan_Coff[i] > 64)
         {
-            Fan_Coff[i] -= 8;
+            Pwm_Value[i] = 3;
+            Fan_Coff[i] = 64;
         }
     }
     //-----------------------

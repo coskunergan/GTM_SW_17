@@ -24,10 +24,11 @@ typedef enum
 {
 	FAN1=0,
 	FAN2,	
+	FAN3,	
 	FAN_COUNT
 }Fan_t;
 
-void Fan_Control_Tick_Ms(void);
+inline void Fan_Control_Tick_Ms(void);
 void FanSpeed_Control(FanSpeed_t speed, Fan_t FanX);
 void Fan_Procces(void);
 

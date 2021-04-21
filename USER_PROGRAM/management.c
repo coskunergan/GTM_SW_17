@@ -14,6 +14,7 @@ uint8_t Slider_Value;
 System_t System;
 Global_Flag_t Flag;
 Zone_t Select_Zone = ZONE_NONE;
+Uart_t Select_Uart = UART_NONE;
 Zone_Step_t Zone_Step[NUMBER_OF_ZONE];
 Zone_Error_t Zone_Errors[NUMBER_OF_ZONE];
 FlagStatus_t Zone_NoPan_Flag[NUMBER_OF_ZONE];
@@ -61,8 +62,11 @@ Warm_t OvenKeepWarm[NUMBER_OF_ZONE];
 /****************************************************************************/
 void System_Initalize(void) // 6 zone ok
 {
-    FanSpeed_Control(FAN_MAX, FAN1);
-    FanSpeed_Control(FAN_MAX, FAN2);
+    Fan_t fan;
+    for(fan = 0; fan < FAN_COUNT; fan++)
+    {
+        FanSpeed_Control(FAN_MAX, fan);
+    }
 
 #ifndef TEST_MODE
     Buzzer_Beep(START_BEEP_MS);
@@ -739,7 +743,7 @@ void Send_Command_Uart(void)
     static uint8_t zone = 0;
     uint8_t uart_buffer[9];
     uint16_t crc;
-    static uint8_t sweden_case_timer[NUMBER_OF_ZONE] = {0, 0, 0, 0};
+    static uint8_t sweden_case_timer[NUMBER_OF_ZONE] = {0, 0, 0, 0, 0};
 
     if(zone > (NUMBER_OF_ZONE - 1))
     {
@@ -752,23 +756,37 @@ void Send_Command_Uart(void)
     uart_buffer[2] = 'B';
     uart_buffer[3] = ':';
 
-    //00 -> Rigth Up
-    //01 -> Left Up
-    //10 -> Rigth Down
-    //11 -> Left Down
     switch(zone)
     {
         case ZONE1:
-            uart_buffer[4] = 0xC0;
+            uart_buffer[4] = 0x00;
+            Select_Uart = UART1;
+            CD4052_A = 1;
+            CD4052_B = 0;
             break;
         case ZONE2:
-            uart_buffer[4] = 0x40;
+            uart_buffer[4] = 0x80;
+            Select_Uart = UART1;
+            CD4052_A = 1;
+            CD4052_B = 0;
             break;
         case ZONE3:
             uart_buffer[4] = 0x00;
+            Select_Uart = UART2;
+            CD4052_A = 0;
+            CD4052_B = 1;
             break;
         case ZONE4:
             uart_buffer[4] = 0x80;
+            Select_Uart = UART2;
+            CD4052_A = 0;
+            CD4052_B = 1;
+            break;
+        case ZONE5:
+            uart_buffer[4] = 0x00;
+            Select_Uart = UART3;
+            CD4052_A = 1;
+            CD4052_B = 1;
             break;
         default:
             break;
@@ -923,59 +941,75 @@ void Receive_Packet_Handle(Zone_t zone) // 6 zone ok
     }
 }
 /****************************************************************************/
-void Procces_Uart_Received(void)
+void Procces_Uart_Received(void) // 5 zone ok
 {
-    uint16_t crc;
+    //uint16_t crc;
 
     Uart_Get_Buffer(Receive_Buffer);
 
     if(Receive_Buffer[0] == 'R' && Receive_Buffer[1] == 'X' && Receive_Buffer[3] == ':')
     {
-        if(Receive_Buffer[2] == 'A')
+        /*if(Receive_Buffer[2] == 'A')
         {
             crc = Calc_CRC16(Receive_Buffer, 7);
             if((Receive_Buffer[7] == (uint8_t)(crc >> 8)) && (Receive_Buffer[8] == (uint8_t)(crc)))
             {
-                //00 -> Rigth Up
-                //01 -> Left Up
-                //10 -> Rigth Down
-                //11 -> Left Down
                 switch(Receive_Buffer[4] & 0xC0)
                 {
-                    case 0xC0:
-                        Receive_Packet_Handle(ZONE1);
-                        break;
-                    case 0x40:
-                        Receive_Packet_Handle(ZONE2);
-                        break;
                     case 0x00:
-                        Receive_Packet_Handle(ZONE3);
+                        if(Select_Uart == UART1)
+                        {
+                            Receive_Packet_Handle(ZONE1);
+                        }
+                        else if(Select_Uart == UART2)
+                        {
+                            Receive_Packet_Handle(ZONE3);
+                        }
+                        else if(Select_Uart == UART3)
+                        {
+                            Receive_Packet_Handle(ZONE5);
+                        }
                         break;
                     case 0x80:
-                        Receive_Packet_Handle(ZONE4);
+                        if(Select_Uart == UART1)
+                        {
+                            Receive_Packet_Handle(ZONE2);
+                        }
+                        else if(Select_Uart == UART2)
+                        {
+                            Receive_Packet_Handle(ZONE4);
+                        }
                         break;
                 }
             }
         }
-        else if(Receive_Buffer[2] == 'B' && Receive_Buffer[14] == '\r' && Receive_Buffer[15] == '\n')
+        else */if(Receive_Buffer[2] == 'B' && Receive_Buffer[14] == '\r' && Receive_Buffer[15] == '\n')
         {
-            //00 -> Rigth Up
-            //01 -> Left Up
-            //10 -> Rigth Down
-            //11 -> Left Down
             switch(Receive_Buffer[4] & 0xC0)
             {
-                case 0xC0:
-                    Receive_Packet_Handle(ZONE1);
-                    break;
-                case 0x40:
-                    Receive_Packet_Handle(ZONE2);
-                    break;
                 case 0x00:
-                    Receive_Packet_Handle(ZONE3);
+                    if(Select_Uart == UART1)
+                    {
+                        Receive_Packet_Handle(ZONE1);
+                    }
+                    else if(Select_Uart == UART2)
+                    {
+                        Receive_Packet_Handle(ZONE3);
+                    }
+                    else if(Select_Uart == UART3)
+                    {
+                        Receive_Packet_Handle(ZONE5);
+                    }
                     break;
                 case 0x80:
-                    Receive_Packet_Handle(ZONE4);
+                    if(Select_Uart == UART1)
+                    {
+                        Receive_Packet_Handle(ZONE2);
+                    }
+                    else if(Select_Uart == UART2)
+                    {
+                        Receive_Packet_Handle(ZONE4);
+                    }
                     break;
             }
         }
@@ -987,7 +1021,7 @@ DEFINE_ISR(TIMER_ISR, 0x18)   // 1mSec 6 zone ok
     _stmaf = 0;
     _stmpf = 0;
 
-    //Uart_Ms_Tick();
+    Uart_Ms_Tick();
 
     Timers_Ms_Tick();
 
@@ -997,7 +1031,6 @@ DEFINE_ISR(TIMER_ISR, 0x18)   // 1mSec 6 zone ok
 #ifdef CN4_LED_PWM
     Led_Pwm_Ms_Tick();
 #endif
-    //Display_Time_Tick();
 }
 /****************************************************************************/
 void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
@@ -1583,14 +1616,14 @@ void Key_Procces(void) // 5 zone ok
         Key_Value = KEY_FAIL;
     }
     //---- Bridge case -----
-     if((temp32_a & 0xFE) && (temp32_a & 0x1FC00))           
-     {
-         Key_Value = KEY_BRIDGEA;
-     }    
-     if((temp32_c & 0x1FC0) && (temp32_b & 0xFE))           
-     {
-         Key_Value = KEY_BRIDGED;
-     }
+    if((temp32_a & 0xFE) && (temp32_a & 0x1FC00))
+    {
+        Key_Value = KEY_BRIDGEA;
+    }
+    if((temp32_c & 0x1FC0) && (temp32_b & 0xFE))
+    {
+        Key_Value = KEY_BRIDGED;
+    }
     //-------------------
     if(Key_Value == 0)
     {

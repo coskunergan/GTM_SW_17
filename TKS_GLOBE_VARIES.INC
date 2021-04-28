@@ -14,6 +14,7 @@ IFNDEF  _TKS_Globe_Varies_Inc
 ;       _BS86D20A_
 ;       _BS66F360_          
 #define _BS66F360_
+
 #define CPU_IS_BS86D20A          0
 
 #define CPU_IS_BS66F360          1

@@ -117,7 +117,7 @@ PROGRAM_RESET:  ;;* PROGRAM ENTRY *******
                 ;---------------------
                 ;-MCU HARDWARE INITIAL
                 ;---------------------
-                ;MCU_HARDWARE_INITIAL
+                MCU_HARDWARE_INITIAL
 
                 ;------------------------
                 ;-EXTEND FUNCTION INITIAL

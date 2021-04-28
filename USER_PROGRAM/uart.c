@@ -86,7 +86,7 @@ void Uart_Init(void)
 bool tx_pop(uint8_t *b)
 {
     if(txend == txstart)
-    {        
+    {
         //UartEvent.Tx_Done = SET;
         return FALSE;
     }
@@ -163,6 +163,8 @@ void Uart_Send_Buffer(uint8_t *ptr, uint8_t size)
     {
         tx_push(*ptr++);
     }
+    UartEvent.Rx_Done = RESET;
+    rxend = rxstart = 0;
 }
 /****************************************************************************/
 uint8_t Uart_Get_Buffer(uint8_t *ptr)

@@ -12,6 +12,7 @@ extern Zone_Error_t Zone_Errors[];
 extern Zone_Step_t Zone_Step[];
 extern uint8_t Zone_Dedect_State[];
 extern Global_Flag_t Flag;
+extern uint8_t Zone_Reduction[];
 
 static volatile uint8_t Pwm_Counter = 0;
 static volatile uint8_t Pwm_Value[FAN_COUNT] = {0};
@@ -41,7 +42,7 @@ inline void Fan_Control_Tick_Ms(void)
                     break;
                 case FAN3:
                     FAN3_RUN();
-                    break;                    
+                    break;
             }
         }
         else
@@ -56,7 +57,7 @@ inline void Fan_Control_Tick_Ms(void)
                     break;
                 case FAN3:
                     FAN3_OFF();
-                    break;                    
+                    break;
             }
         }
     }
@@ -153,6 +154,13 @@ void Fan_Procces(void)
         }
     }
     //-----------------------
+    for(i = 0; i < NUMBER_OF_ZONE; i++)
+    {
+        if(Zone_Reduction[i])
+        {
+            FanSpeed_Control(FAN_MAX, i / 2);
+        }
+    }
 }
 /****************************************************************************/
 /****************************************************************************/

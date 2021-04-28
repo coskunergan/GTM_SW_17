@@ -42,7 +42,7 @@
 #define  _3200W     (32)
 #define  _3300W     (33)
 
-#define NUMBER_OF_REGION 3  
+#define NUMBER_OF_REGION 3
 #define POWER_TABLE_REGION 	\
 /*Region 1*/         3600,  \
 /*Region 2*/         3600,  \
@@ -77,8 +77,8 @@
 /*8*/               _1300W, \
 /*9*/               _1500W, \
 /*P*/               _2000W, \
-/*10min*/           _1500W, \
-/*20min*/           _1500W
+/*10min*/           _1300W, \
+/*20min*/           _1000W
 
 //  0x80 Sag Ust kucuk ocak 160
 #define POWER_TABLE_ZONE3 	\
@@ -93,8 +93,8 @@
 /*8*/               _1300W, \
 /*9*/               _1500W, \
 /*P*/               _2000W, \
-/*10min*/           _1500W, \
-/*20min*/           _1500W
+/*10min*/           _1300W, \
+/*20min*/           _1300W
 
 // 0x00 Sag alt Buyuk ocak 180
 #define POWER_TABLE_ZONE4 	\
@@ -109,6 +109,22 @@
 /*8*/               _1600W, \
 /*9*/               _2100W, \
 /*P*/               _2900W, \
+/*10min*/           _2000W, \
+/*20min*/           _1600W
+
+// 0x00 orta Buyuk ocak 210
+#define POWER_TABLE_ZONE5 	\
+/*0*/                   0,  \
+/*1*/               _100W,  \
+/*2*/               _150W,  \
+/*3*/               _200W,  \
+/*4*/               _250W,  \
+/*5*/               _350W,  \
+/*6*/               _600W,  \
+/*7*/               _1300W, \
+/*8*/               _1600W, \
+/*9*/               _2100W, \
+/*P*/               _3100W, \
 /*10min*/           _2000W, \
 /*20min*/           _1600W
 

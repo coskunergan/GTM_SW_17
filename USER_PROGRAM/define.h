@@ -18,7 +18,7 @@
 //#define TEST_MODE
 //!!!!!!!!!!!!!!!!!!!!!!!!
 
-#define CN4_LED_PWM
+//#define CN4_LED_PWM
 //#define FAN_SWAP_ACTIVE // normal ITS slider da bu satir kapali olmali
 #define BRIDGE_AB_ACTIVE
 #define BRIDGE_CD_ACTIVE
@@ -80,7 +80,7 @@
 
 #define KEY_BEEP_MS   		200
 #define START_BEEP_MS   	500
-#define ALARM_BEEP_MS   	500
+#define ALARM_BEEP_MS   	100
 #define FAIL_BEEP_MS		2000
 #define DEFAULT_TIME_VALUE 	10
 
@@ -99,7 +99,7 @@
 #define KEY_LONG_PRESS_TIMEOUT 		_MSEC(1500)
 #define KEY_LOCK_DISPLAY_TIMEOUT 	_SEC(1)
 #define MULTI_KEY_PRESS_TIMEOUT         _SEC(10)
-#define ALARM_TONE_TIMEOUT 		_SEC(1)
+#define ALARM_TONE_TIMEOUT 		_MSEC(200)
 #define VERSION_SHOW_TIMEOUT 		_SEC(1)
 #define FAST_KEY_TIMEOUT		_MSEC(500)
 #define POWER_LIMIT_PROCCES_TIMEOUT     _MSEC(500)
@@ -111,7 +111,7 @@
 #define KEY_POWER_ICON_CHANGE_TIMEOUT   _SEC(5)
 #define KEY_SEARCH_TIMEOUT              _MSEC(100)
 
-#define BAR_SLEEP_TIMEOUT       90 // 45 sec
+#define BAR_SLEEP_TIMEOUT       45 // 45 sec
 #define ALARM_REPEAT_VALUE	30
 
 #define KEY_WARM_B     2
@@ -201,10 +201,12 @@
         case ZONE1_##x:\
         case ZONE2_##x:\
         case ZONE3_##x:\
-        case ZONE4_##x
+        case ZONE4_##x:\
+        case ZONE5_##x
 
 #define timer_group(x)  \
         ZONE1_##x,\
         ZONE2_##x,\
         ZONE3_##x,\
-        ZONE4_##x
+        ZONE4_##x,\
+        ZONE5_##x

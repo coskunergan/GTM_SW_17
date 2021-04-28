@@ -13,8 +13,8 @@ uint8_t Key_Value;
 uint8_t Slider_Value;
 System_t System;
 Global_Flag_t Flag;
-Zone_t Select_Zone = ZONE_NONE;
-Uart_t Select_Uart = UART_NONE;
+Zone_t Select_Zone;
+Uart_t Select_Uart;
 Zone_Step_t Zone_Step[NUMBER_OF_ZONE];
 Zone_Error_t Zone_Errors[NUMBER_OF_ZONE];
 FlagStatus_t Zone_NoPan_Flag[NUMBER_OF_ZONE];
@@ -30,7 +30,8 @@ const uint8_t Power_Table_Zone[NUMBER_OF_ZONE][13] =
     {POWER_TABLE_ZONE1},
     {POWER_TABLE_ZONE2},
     {POWER_TABLE_ZONE3},
-    {POWER_TABLE_ZONE4}
+    {POWER_TABLE_ZONE4},
+	{POWER_TABLE_ZONE5}
 };
 //-------------------------------
 uint8_t Receive_Buffer[24];
@@ -63,6 +64,11 @@ Warm_t OvenKeepWarm[NUMBER_OF_ZONE];
 void System_Initalize(void) // 6 zone ok
 {
     Fan_t fan;
+
+    Relay_Zero();
+    
+    DelayMs(100);
+
     for(fan = 0; fan < FAN_COUNT; fan++)
     {
         FanSpeed_Control(FAN_MAX, fan);
@@ -89,8 +95,7 @@ void System_Initalize(void) // 6 zone ok
 #endif
     Start_Timer(SYSTEM_SAFETY_TIMER, SYSTEM_SAFETY_TIMEOUT);
     Start_Timer(KEY_SEARCH_TIMER, KEY_SEARCH_TIMEOUT);
-
-    Relay_Zero();
+    
     BACKLIGHT_LEDS_OFF();
     POWER_ICON_ON();
     CONTROL_LEDS_OFF();
@@ -711,9 +716,12 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
                 Display_ContrastWrite(zone, 10);
                 break;
             default:
-                Display_IconWrite(zone, WARM_MIN_ICON, SET);
-                Display_IconWrite(zone, WARM_MID_ICON, SET);
-                Display_IconWrite(zone, WARM_MAX_ICON, SET);
+                if(Opening_Concerto[zone] == 11)
+                {
+                    Display_IconWrite(zone, WARM_MIN_ICON, SET);
+                    Display_IconWrite(zone, WARM_MID_ICON, SET);
+                    Display_IconWrite(zone, WARM_MAX_ICON, SET);
+                }
                 break;
         }
         //--------------------------------
@@ -738,17 +746,16 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
 #endif
 }
 /****************************************************************************/
-void Send_Command_Uart(void)
+void Send_Command_Uart(void) // 5 zone ok
 {
     static uint8_t zone = 0;
     uint8_t uart_buffer[9];
     uint16_t crc;
     static uint8_t sweden_case_timer[NUMBER_OF_ZONE] = {0, 0, 0, 0, 0};
 
-    if(zone > (NUMBER_OF_ZONE - 1))
+    if(zone >= NUMBER_OF_ZONE)
     {
         zone = 0;
-        return;
     }
 
     uart_buffer[0] = 'T';
@@ -761,26 +768,26 @@ void Send_Command_Uart(void)
         case ZONE1:
             uart_buffer[4] = 0x00;
             Select_Uart = UART1;
-            CD4052_A = 1;
-            CD4052_B = 0;
+            CD4052_A = 0;
+            CD4052_B = 1;
             break;
         case ZONE2:
             uart_buffer[4] = 0x80;
             Select_Uart = UART1;
-            CD4052_A = 1;
-            CD4052_B = 0;
+            CD4052_A = 0;
+            CD4052_B = 1;
             break;
         case ZONE3:
             uart_buffer[4] = 0x00;
             Select_Uart = UART2;
-            CD4052_A = 0;
-            CD4052_B = 1;
+            CD4052_A = 1;
+            CD4052_B = 0;
             break;
         case ZONE4:
             uart_buffer[4] = 0x80;
             Select_Uart = UART2;
-            CD4052_A = 0;
-            CD4052_B = 1;
+            CD4052_A = 1;
+            CD4052_B = 0;
             break;
         case ZONE5:
             uart_buffer[4] = 0x00;
@@ -791,6 +798,7 @@ void Send_Command_Uart(void)
         default:
             break;
     }
+
     if(Flag.System_Pause == RESET)
     {
 #ifdef PAN_DEDECT_ACTIVE
@@ -810,9 +818,10 @@ void Send_Command_Uart(void)
                     case 1:
                     case 2:
                     case 3:
+                    case 4:
                         uart_buffer[4] |= _1300W;
                         break;
-                    case 4:
+                    case 5:
                         sweden_case_timer[zone] = 0;
                         break;
                     default:
@@ -829,9 +838,10 @@ void Send_Command_Uart(void)
                     case 2:
                     case 3:
                     case 4:
+                    case 5:
                         uart_buffer[4] |= _1500W;
                         break;
-                    case 5:
+                    case 6:
                         sweden_case_timer[zone] = 0;
                         break;
                     default:
@@ -1077,12 +1087,7 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             Start_Timer(ALARM_TONE_TIMER, ALARM_TONE_TIMEOUT);
             break;
         case ALARM_TONE_TIMER:
-            if(Alarm_Repeat_Counter)
-            {
-                Alarm_Repeat_Counter--;
-                Buzzer_Beep(ALARM_BEEP_MS);
-                Start_Timer(ALARM_TONE_TIMER, ALARM_TONE_TIMEOUT);
-            }
+            Buzzer_Beep(ALARM_BEEP_MS);
             break;
         case SYSTEM_OFF_TIMER:
             if(System != SYSTEM_OFF)
@@ -1111,6 +1116,19 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             break;
         case SECOND_PROCCES_TIMER:
             Start_Timer(SECOND_PROCCES_TIMER, SECOND_PROCCES_TIMEOUT);
+            for(zone = 0; zone < NUMBER_OF_ZONE; zone++)
+            {
+                if(BarDisplaySeep_Timer[zone])
+                {
+                    BarDisplaySeep_Timer[zone]--;
+                }
+            }
+            if(Alarm_Repeat_Counter)
+            {
+                Alarm_Repeat_Counter--;
+                Buzzer_Beep(ALARM_BEEP_MS);
+                Start_Timer(ALARM_TONE_TIMER, ALARM_TONE_TIMEOUT);
+            }
             Fan_Procces();
             KeepWarm_Procces();
             //------------ TEST -------------
@@ -1131,13 +1149,6 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             //enableinterrupt();
             break;
         case DISPLAY_FLIP_TIMER:
-            for(zone = 0; zone < NUMBER_OF_ZONE; zone++)
-            {
-                if(BarDisplaySeep_Timer[zone])
-                {
-                    BarDisplaySeep_Timer[zone]--;
-                }
-            }
             Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT);
             Flag.Display_Flip = !Flag.Display_Flip;
             break;
@@ -1309,26 +1320,16 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             break;
             case_group(POWER_REDUCTION_TIMER):
                 zone = timer_id - ZONE1_POWER_REDUCTION_TIMER;
-            if(Zone_Step[zone] == STEP_B)
-            {
-                Zone_Step[zone] = STEP_9;
-            }
-            if(Zone_Reduction[zone] == 0)
-            {
-                Zone_Reduction[zone] = 2;
-                Start_Timer(timer_id, POWER_REDUCTION_TIMEOUT);
-            }
-            else if(Zone_Reduction[zone] == 2)
-            {
-                Zone_Reduction[zone] = 3;
-                Start_Timer(timer_id, POWER_REDUCTION_TIMEOUT);
-            }
-            else
+            if(Zone_Step[zone] >= STEP_9)
             {
                 Start_Timer(timer_id, POWER_REDUCTION_TIMEOUT);
-                if(Zone_Step[zone] < STEP_9)
+                if(Zone_Reduction[zone] == 0)
                 {
-                    Zone_Reduction[zone] = 0;
+                    Zone_Reduction[zone] = 2;
+                }
+                else if(Zone_Reduction[zone] == 2)
+                {
+                    Zone_Reduction[zone] = 3;
                 }
             }
             break;
@@ -1494,6 +1495,7 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
         case KEY_SEARCH_TIMER:
             Start_Timer(KEY_SEARCH_TIMER, KEY_SEARCH_TIMEOUT);
             Key_Procces();
+            Display_Refresh();
             break;
         default:
             break;
@@ -1506,6 +1508,9 @@ void Key_Procces(void) // 5 zone ok
     uint8_t i, j;
 
     Key_Value = 0;
+    temp32_a = 0;
+    temp32_b = 0;
+    temp32_c = 0;
     j = 0;
     //---------- exKey Read ---------
     if(i2cTouchKey_Read(0xA8, &temp32_a))
@@ -1547,7 +1552,6 @@ void Key_Procces(void) // 5 zone ok
             temp32_t <<= 1;
         }
     }
-    Display_Refresh();
     //--------------------------------
     if(j == 2) // multi keys
     {
@@ -1565,42 +1569,54 @@ void Key_Procces(void) // 5 zone ok
             case KEY_SA7:
                 Key_Value = KEY_SA8;
                 break;
-            case KEY_SB3:
+            case KEY_SB1:
                 Key_Value = KEY_SB2;
                 break;
-            case KEY_SB5:
+            case KEY_SB3:
                 Key_Value = KEY_SB4;
                 break;
-            case KEY_SB7:
+            case KEY_SB5:
                 Key_Value = KEY_SB6;
                 break;
-            case KEY_SB9:
+            case KEY_SB7:
                 Key_Value = KEY_SB8;
                 break;
-            case KEY_SC3:
+            case KEY_SC1:
                 Key_Value = KEY_SC2;
                 break;
-            case KEY_SC5:
+            case KEY_SC3:
                 Key_Value = KEY_SC4;
                 break;
-            case KEY_SC7:
+            case KEY_SC5:
                 Key_Value = KEY_SC6;
                 break;
-            case KEY_SC9:
+            case KEY_SC7:
                 Key_Value = KEY_SC8;
                 break;
-            case KEY_SD1:
+            case KEY_SD3:
                 Key_Value = KEY_SD2;
                 break;
-            case KEY_SD3:
+            case KEY_SD5:
                 Key_Value = KEY_SD4;
                 break;
-            case KEY_SD5:
+            case KEY_SD7:
                 Key_Value = KEY_SD6;
                 break;
-            case KEY_SD7:
-                Key_Value = KEY_SD8;
+            case KEY_SD9:
+                Key_Value = KEY_SD8;                
                 break;
+            case KEY_SE1:
+                Key_Value = KEY_SE2;
+                break;
+            case KEY_SE3:
+                Key_Value = KEY_SE4;
+                break;
+            case KEY_SE5:
+                Key_Value = KEY_SE6;
+                break;
+            case KEY_SE7:
+                Key_Value = KEY_SE8;
+                break;                
             default:
                 break;
         }

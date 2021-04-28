@@ -117,6 +117,12 @@ void PowerOn_Display_Full(void)
     videoRamOven[4][1] = 0xFF;
     videoRamOven[4][2] = 0xFF;
     videoRamOven[4][3] = 0xF7;
+
+    videoRamOven_Contranst[0] = HIGH_CONTRAST_CMD;
+    videoRamOven_Contranst[1] = HIGH_CONTRAST_CMD;
+    videoRamOven_Contranst[2] = HIGH_CONTRAST_CMD;
+    videoRamOven_Contranst[3] = HIGH_CONTRAST_CMD;
+    videoRamOven_Contranst[4] = HIGH_CONTRAST_CMD;
 }
 /*************************************************************************/
 void Display_DotPointWrite(Display_t sel, bool dot_point)
@@ -229,20 +235,20 @@ void Display_Refresh(void)
 {
     uint8_t buffer[14];
 
-    buffer[0] = videoRamOven[1][1];
-    buffer[1] = videoRamOven[1][2];
-    buffer[2] = videoRamOven[1][3];
-    buffer[3] = videoRamOven[1][4];
-    buffer[4] = videoRamOven[1][5];
+    buffer[0] = videoRamOven[0][1];
+    buffer[1] = videoRamOven[0][2];
+    buffer[2] = videoRamOven[0][3];
+    buffer[3] = videoRamOven[0][4];
+    buffer[4] = videoRamOven[0][5];
     buffer[5] = 0;
-    buffer[6] = videoRamOven_Contranst[1];
-    buffer[7] = videoRamOven[0][1];
-    buffer[8] = videoRamOven[0][2];
-    buffer[9] = videoRamOven[0][3];
-    buffer[10] = videoRamOven[0][4];
-    buffer[11] = videoRamOven[0][5];
+    buffer[6] = videoRamOven_Contranst[0];
+    buffer[7] = videoRamOven[1][1];
+    buffer[8] = videoRamOven[1][2];
+    buffer[9] = videoRamOven[1][3];
+    buffer[10] = videoRamOven[1][4];
+    buffer[11] = videoRamOven[1][5];
     buffer[12] = 0;
-    buffer[13] = videoRamOven_Contranst[0];
+    buffer[13] = videoRamOven_Contranst[1];
     i2cTouchKey_Write(0xA8, buffer);
     //-----------------------------
     buffer[0] = videoRamOven[2][1];

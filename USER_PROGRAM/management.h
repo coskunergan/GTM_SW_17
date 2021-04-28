@@ -38,23 +38,23 @@ static const uint8_t TouchKey_Table_D[] =
 static const uint8_t TouchKey_Table_AB[] =
 {
     0, // bridge B
-    KEY_SBA,
-    KEY_SB9,
-    KEY_SB7,
-    KEY_SB5,
-    KEY_SB3,
-    KEY_SB1,
-    KEY_SB0,
-    KEY_WARM_B,
-    KEY_BRIDGEA,
     KEY_SAA,
     KEY_SA9,
     KEY_SA7,
     KEY_SA5,
     KEY_SA3,
-    KEY_SA1,    
+    KEY_SA1,
     KEY_SA0,
-    KEY_WARM_A
+    KEY_WARM_A,
+    KEY_BRIDGEA,
+    KEY_SBA,
+    KEY_SB9,
+    KEY_SB7,
+    KEY_SB5,
+    KEY_SB3,
+    KEY_SB1,   
+    KEY_SB0,
+    KEY_WARM_B
 };
 
 static const uint8_t TouchKey_Table_EC[] =

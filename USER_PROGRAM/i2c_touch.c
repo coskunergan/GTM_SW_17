@@ -123,6 +123,10 @@ void i2cTouchKey_Write(uint8_t addr, uint8_t *buffer)
 
     DelayI2C();
     COMMON_SCL = 0;
+
+    DelayI2C();
+    DelayI2C();
+    DelayI2C(); 
 }
 /****************************************************************************/
 bool i2cTouchKey_Read(uint8_t addr, uint32_t *val)
@@ -144,6 +148,9 @@ bool i2cTouchKey_Read(uint8_t addr, uint32_t *val)
     DelayI2C();
     if(SDA)
     {
+        DelayI2C();
+        DelayI2C();
+        DelayI2C();
         return FALSE;
     }
     DelayI2C();
@@ -187,6 +194,10 @@ bool i2cTouchKey_Read(uint8_t addr, uint32_t *val)
 
     DelayI2C();
     COMMON_SCL = 0;
+
+    DelayI2C();
+    DelayI2C();
+    DelayI2C();
 
     return TRUE;
 }

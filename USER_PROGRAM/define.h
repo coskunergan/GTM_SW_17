@@ -19,7 +19,7 @@
 //!!!!!!!!!!!!!!!!!!!!!!!!
 
 //#define CN4_LED_PWM
-//#define FAN_SWAP_ACTIVE // normal ITS slider da bu satir kapali olmali
+
 #define BRIDGE_AB_ACTIVE
 #define BRIDGE_CD_ACTIVE
 //#define BRIDGE_EF_ACTIVE  // only 6 zone future
@@ -61,15 +61,9 @@
 #define POWER_ICON_ON()    
 #define POWER_ICON_TOGGLE() 
 
-#ifdef FAN_SWAP_ACTIVE
-#define FAN1_PIN      _pe6
+#define FAN1_PIN      _pe2
 #define FAN2_PIN      _pa1
-#else
-#define FAN1_PIN      _pa1
-#define FAN2_PIN      _pe6
-#endif
-
-#define FAN3_PIN      _pe2
+#define FAN3_PIN      _pe6
 
 #define FAN1_RUN()    FAN1_PIN=1
 #define FAN1_OFF()    FAN1_PIN=0

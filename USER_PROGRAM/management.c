@@ -819,7 +819,7 @@ void Send_Command_Uart(void) // 5 zone ok
                     case 2:
                     case 3:
                     case 4:
-                        uart_buffer[4] |= _1300W;
+                        uart_buffer[4] |= _1000W;
                         break;
                     case 5:
                         sweden_case_timer[zone] = 0;
@@ -839,7 +839,7 @@ void Send_Command_Uart(void) // 5 zone ok
                     case 3:
                     case 4:
                     case 5:
-                        uart_buffer[4] |= _1500W;
+                        uart_buffer[4] |= _1300W;
                         break;
                     case 6:
                         sweden_case_timer[zone] = 0;

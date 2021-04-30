@@ -31,7 +31,7 @@ const uint8_t Power_Table_Zone[NUMBER_OF_ZONE][13] =
     {POWER_TABLE_ZONE2},
     {POWER_TABLE_ZONE3},
     {POWER_TABLE_ZONE4},
-	{POWER_TABLE_ZONE5}
+    {POWER_TABLE_ZONE5}
 };
 //-------------------------------
 uint8_t Receive_Buffer[24];
@@ -66,7 +66,7 @@ void System_Initalize(void) // 6 zone ok
     Fan_t fan;
 
     Relay_Zero();
-    
+
     DelayMs(100);
 
     for(fan = 0; fan < FAN_COUNT; fan++)
@@ -95,7 +95,7 @@ void System_Initalize(void) // 6 zone ok
 #endif
     Start_Timer(SYSTEM_SAFETY_TIMER, SYSTEM_SAFETY_TIMEOUT);
     Start_Timer(KEY_SEARCH_TIMER, KEY_SEARCH_TIMEOUT);
-    
+
     BACKLIGHT_LEDS_OFF();
     POWER_ICON_ON();
     CONTROL_LEDS_OFF();
@@ -159,7 +159,7 @@ void System_Start(void) // 6 zone ok
     BACKLIGHT_LEDS_ON();
 }
 /****************************************************************************/
-void Decrease_High_Step_Zone(void)
+void Decrease_High_Step_Zone(void) //4-5 zone ok
 {
     Zone_t zone1, zone2, zone3;
 
@@ -752,6 +752,7 @@ void Send_Command_Uart(void) // 5 zone ok
     uint8_t uart_buffer[9];
     uint16_t crc;
     static uint8_t sweden_case_timer[NUMBER_OF_ZONE] = {0, 0, 0, 0, 0};
+    static uint8_t sweden_case_begin[NUMBER_OF_ZONE] = {0, 0, 0, 0, 0};
 
     if(zone >= NUMBER_OF_ZONE)
     {
@@ -811,7 +812,14 @@ void Send_Command_Uart(void) // 5 zone ok
         {
             if(Zone_Set_Step[zone] == _350W)
             {
-                sweden_case_timer[zone]++;
+                if(sweden_case_begin[zone] < 3)
+                {
+                    sweden_case_begin[zone]++;
+                }
+                else
+                {
+                    sweden_case_timer[zone]++;
+                }
                 switch(sweden_case_timer[zone])
                 {
                     case 0:
@@ -819,7 +827,7 @@ void Send_Command_Uart(void) // 5 zone ok
                     case 2:
                     case 3:
                     case 4:
-                        uart_buffer[4] |= _1000W;
+                        uart_buffer[4] |= _1300W;
                         break;
                     case 5:
                         sweden_case_timer[zone] = 0;
@@ -830,7 +838,14 @@ void Send_Command_Uart(void) // 5 zone ok
             }
             else if(Zone_Set_Step[zone] == _600W)
             {
-                sweden_case_timer[zone]++;
+                if(sweden_case_begin[zone] < 3)
+                {
+                    sweden_case_begin[zone]++;
+                }
+                else
+                {
+                    sweden_case_timer[zone]++;
+                }
                 switch(sweden_case_timer[zone])
                 {
                     case 0:
@@ -838,10 +853,9 @@ void Send_Command_Uart(void) // 5 zone ok
                     case 2:
                     case 3:
                     case 4:
-                    case 5:
-                        uart_buffer[4] |= _1300W;
+                        uart_buffer[4] |= _1500W;
                         break;
-                    case 6:
+                    case 5:
                         sweden_case_timer[zone] = 0;
                         break;
                     default:
@@ -850,6 +864,7 @@ void Send_Command_Uart(void) // 5 zone ok
             }
             else
             {
+                sweden_case_begin[zone] = 0;
                 uart_buffer[4] |= Zone_Set_Step[zone];
             }
         }
@@ -1477,13 +1492,16 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                         if((Zone_Dedect_State[i] == 0) ||
                                 (Zone_Dedect_State[j] == 0))
                         {
-                            BridgeFlag.Value &= ~(1 << zone); // releated RESET
-                            BarDisplaySeep_Timer[i] = 0;
-                            BarDisplaySeep_Timer[j] = 0;
-                            OvenKeepWarm[i] = NO_WARM;
-                            OvenKeepWarm[j] = NO_WARM;
-                            Zone_Step[i] = STEP_0;
-                            Zone_Step[j] = STEP_0;
+                            if(BridgeFlag.Value & (1 << zone))
+                            {
+                                BridgeFlag.Value &= ~(1 << zone); // releated RESET
+                                BarDisplaySeep_Timer[i] = 0;
+                                BarDisplaySeep_Timer[j] = 0;
+                                OvenKeepWarm[i] = NO_WARM;
+                                OvenKeepWarm[j] = NO_WARM;
+                                Zone_Step[i] = STEP_0;
+                                Zone_Step[j] = STEP_0;
+                            }
                             Bridge_Activate_State[zone] = 0;
                         }
                         break;
@@ -1603,7 +1621,7 @@ void Key_Procces(void) // 5 zone ok
                 Key_Value = KEY_SD6;
                 break;
             case KEY_SD9:
-                Key_Value = KEY_SD8;                
+                Key_Value = KEY_SD8;
                 break;
             case KEY_SE1:
                 Key_Value = KEY_SE2;
@@ -1616,7 +1634,7 @@ void Key_Procces(void) // 5 zone ok
                 break;
             case KEY_SE7:
                 Key_Value = KEY_SE8;
-                break;                
+                break;
             default:
                 break;
         }

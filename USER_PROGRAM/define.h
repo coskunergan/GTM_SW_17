@@ -11,7 +11,7 @@
 #define HARDWARE_VERSION  10
 
 //---------------------------
-#define DEFAULT_POWER_LIMIT  7200
+#define DEFAULT_POWER_LIMIT  10000
 //---------------------------
 
 //!!!!!!!!!!!!!!!!!!!!!!!!

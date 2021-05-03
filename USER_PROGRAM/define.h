@@ -7,11 +7,11 @@
  *  Author: Coskun ERGAN
  */
 
-#define SOFTWARE_VERSION  11
+#define SOFTWARE_VERSION  12
 #define HARDWARE_VERSION  10
 
 //---------------------------
-#define DEFAULT_POWER_LIMIT  10000
+#define DEFAULT_POWER_LIMIT  9999 // 10kWh
 //---------------------------
 
 //!!!!!!!!!!!!!!!!!!!!!!!!
@@ -26,6 +26,7 @@
 
 //#define IRDA_CONTROL_ACTIVE
 #define PAN_DEDECT_ACTIVE
+#define POWER_SELECTION_ACTIVE
 
 //---------------------------
 #define NUMBER_OF_BRIDGE 2 // aktif olmasa bile bridge opsiyon degeri girilmeli!
@@ -185,6 +186,8 @@
 #define KEY_SE4        80
 #define KEY_SE6        81
 #define KEY_SE8        82
+
+#define KEY_POWER      83
 
 #define KEY_IGNORE     0
 

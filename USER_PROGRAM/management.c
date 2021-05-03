@@ -58,6 +58,11 @@ uint8_t Safety_Off_Count;
 //-------------------------------
 uint8_t OvenTemperature[NUMBER_OF_ZONE];
 Warm_t OvenKeepWarm[NUMBER_OF_ZONE];
+#ifdef  POWER_SELECTION_ACTIVE
+uint8_t PowerMenuOn;
+uint8_t PowerSel;
+const uint8_t PowerLimitTable[] = { 28, 29, 35, 36, 60, 64, 65, 70, 71, 72, 90, 95, 99,(DEFAULT_POWER_LIMIT / 100) };
+#endif
 /****************************************************************************/
 /****************************************************************************/
 /****************************************************************************/
@@ -83,6 +88,17 @@ void System_Initalize(void) // 6 zone ok
     Stop_All_Timers();
 
     Total_Power_Limit = DEFAULT_POWER_LIMIT;
+
+#ifdef  POWER_SELECTION_ACTIVE
+    for(PowerSel = 0; PowerSel < sizeof(PowerLimitTable) - 1; PowerSel++)
+    {
+        if(PowerLimitTable[PowerSel] == Int_Eeprom_Read())
+        {
+            Total_Power_Limit = (Int_Eeprom_Read() * 100);
+            break;
+        }
+    }
+#endif
 
     Start_Timer(ZONE_STATE_PROCCES_TIMER, ZONE_STATE_PROCCES_TIMEOUT + FULL_SEGMENT_TEST_DELAY);
     Start_Timer(UART_PROCCES_TIMER, UART_PROCCES_TIMEOUT);
@@ -1168,6 +1184,13 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             Flag.Display_Flip = !Flag.Display_Flip;
             break;
         case KEY_LONG_PRESS_TIMER:
+#ifdef  POWER_SELECTION_ACTIVE
+            if((System == SYSTEM_OFF) && (Key_Value == KEY_POWER))
+            {
+                PowerMenuOn = 1;
+                Buzzer_Beep(KEY_BEEP_MS);
+            }
+#endif
             if(Key_Value == KEY_ON_OFF)
             {
                 if(System == SYSTEM_OFF)
@@ -1643,6 +1666,12 @@ void Key_Procces(void) // 5 zone ok
         {
             Key_Value = KEY_VERSION;
         }
+#ifdef  POWER_SELECTION_ACTIVE
+        if((temp32_c & 0x21) == 0x21)
+        {
+            Key_Value = KEY_POWER;
+        }
+#endif
         //-----------------------
     }
     if(j > 2)
@@ -1658,6 +1687,14 @@ void Key_Procces(void) // 5 zone ok
     {
         Key_Value = KEY_BRIDGED;
     }
+#ifdef  POWER_SELECTION_ACTIVE
+    if(PowerMenuOn)
+    {
+        Display_Show_Char[DISPLAY_TIME_LOW][0] = Display_Show_Char[DISPLAY_TIME_LOW][1] =   PowerLimitTable[PowerSel] % 10;
+        Display_Show_Char[DISPLAY_TIME_HIGH][0]   = Display_Show_Char[DISPLAY_TIME_HIGH][1] = PowerLimitTable[PowerSel] / 10;
+        Start_Timer(DISPLAY_CLEAR_TIMER, _MSEC(500));
+    }
+#endif
     //-------------------
     if(Key_Value == 0)
     {
@@ -1671,6 +1708,37 @@ void Key_Procces(void) // 5 zone ok
     }
     else if(Flag.First_Pressed == RESET) // tounch keys
     {
+#ifdef  POWER_SELECTION_ACTIVE
+        if(PowerMenuOn)
+        {
+            if(Key_Value == KEY_ON_OFF)
+            {
+                PowerMenuOn = 0;
+                Buzzer_Beep(FAIL_BEEP_MS);
+            }
+            else if(Key_Value == KEY_PAUSE)
+            {
+                Int_Eeprom_Write(PowerLimitTable[PowerSel]);
+                Total_Power_Limit = (PowerLimitTable[PowerSel] * 100);
+                PowerMenuOn = 0;
+                Buzzer_Beep(KEY_BEEP_MS);
+            }
+            else if(Key_Value == KEY_INC)
+            {
+                PowerSel++;
+                Buzzer_Beep(KEY_BEEP_MS);
+            }
+            else if(Key_Value == KEY_DEC)
+            {
+                PowerSel--;
+                Buzzer_Beep(KEY_BEEP_MS);
+            }
+            if((sizeof(PowerLimitTable) - 1) <= PowerSel)
+            {
+                PowerSel = 0;
+            }
+        }
+#endif
         Flag.First_Pressed = SET;
         Safety_Off_Count = 0;
         Start_Timer(KEY_LONG_PRESS_TIMER, KEY_LONG_PRESS_TIMEOUT);
